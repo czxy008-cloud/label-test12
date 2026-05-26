@@ -71,6 +71,28 @@ CREATE TABLE IF NOT EXISTS `transactions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='交易记录表';
 
 -- =====================================================
+-- 月度预算表 (budgets)
+-- 存储用户每月各分类的预算金额
+-- 联合唯一约束: 每月同一用户同一分类只能有一条预算记录
+-- =====================================================
+CREATE TABLE IF NOT EXISTS `budgets` (
+    `id`            BIGINT UNSIGNED     NOT NULL AUTO_INCREMENT   COMMENT '预算记录唯一标识',
+    `account_id`    BIGINT UNSIGNED     NOT NULL                   COMMENT '所属用户ID',
+    `category_id`   BIGINT UNSIGNED     NOT NULL                   COMMENT '支出分类ID',
+    `year_month`    CHAR(7)             NOT NULL                   COMMENT '预算年月，格式YYYY-MM',
+    `budget_amount` DECIMAL(12,2)       NOT NULL DEFAULT 0.00      COMMENT '预算金额',
+    `created_at`    DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP    COMMENT '记录创建时间',
+    `updated_at`    DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP  COMMENT '记录最后更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_account_category_month` (`account_id`, `category_id`, `year_month`)  COMMENT '联合唯一约束：同一用户同一分类每月只能有一条预算',
+    KEY `idx_account_id` (`account_id`),
+    KEY `idx_category_id` (`category_id`),
+    KEY `idx_year_month` (`year_month`),
+    CONSTRAINT `fk_budget_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_budget_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='月度预算表';
+
+-- =====================================================
 -- 初始化默认分类数据
 -- =====================================================
 INSERT INTO `categories` (`account_id`, `name`, `type`, `icon`, `sort_order`, `is_default`) VALUES

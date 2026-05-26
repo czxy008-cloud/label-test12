@@ -98,6 +98,9 @@ def delete_category(category_id):
     if category.transactions:
         return jsonify({'error': '该分类下存在交易记录，无法删除'}), 400
 
+    if category.budgets:
+        return jsonify({'error': '该分类下存在预算记录，无法删除'}), 400
+
     db.session.delete(category)
     db.session.commit()
     return jsonify({'message': '删除成功'}), 200

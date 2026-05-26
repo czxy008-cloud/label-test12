@@ -5,34 +5,39 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: () => import('@/views/Login.vue'),
+    component: () => import('@/views/login.vue'),
     meta: { requiresAuth: false }
   },
   {
     path: '/register',
     name: 'Register',
-    component: () => import('@/views/Register.vue'),
+    component: () => import('@/views/register.vue'),
     meta: { requiresAuth: false }
   },
   {
     path: '/',
-    component: () => import('@/layouts/MainLayout.vue'),
+    component: () => import('@/layouts/mainlayout.vue'),
     meta: { requiresAuth: true },
     children: [
       {
         path: '',
         name: 'Dashboard',
-        component: () => import('@/views/Dashboard.vue')
+        component: () => import('@/views/dashboard.vue')
       },
       {
         path: 'add',
         name: 'AddTransaction',
-        component: () => import('@/views/AddTransaction.vue')
+        component: () => import('@/views/addtransaction.vue')
       },
       {
         path: 'history',
         name: 'History',
-        component: () => import('@/views/History.vue')
+        component: () => import('@/views/history.vue')
+      },
+      {
+        path: 'budgets',
+        name: 'Budgets',
+        component: () => import('@/views/budgets.vue')
       }
     ]
   },

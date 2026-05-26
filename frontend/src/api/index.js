@@ -49,4 +49,14 @@ export const transactionApi = {
   categoryStats: (params) => api.get('/transactions/category-stats', { params })
 }
 
+export const budgetApi = {
+  list: (params) => api.get('/budgets', { params }),
+  get: (id) => api.get(`/budgets/${id}`),
+  create: (data) => api.post('/budgets', data),
+  update: (id, data) => api.put(`/budgets/${id}`, data),
+  remove: (id) => api.delete(`/budgets/${id}`),
+  comparison: (params) => api.get('/budgets/comparison', { params }),
+  copyPreviousMonth: (data) => api.post('/budgets/copy-previous', data)
+}
+
 export default api

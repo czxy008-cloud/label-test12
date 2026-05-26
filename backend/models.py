@@ -18,6 +18,7 @@ class Account(db.Model):
 
     transactions = db.relationship('Transaction', backref='account', lazy=True, cascade='all, delete-orphan')
     categories = db.relationship('Category', backref='account', lazy=True, cascade='all, delete-orphan')
+    budgets = db.relationship('Budget', backref='account', lazy=True, cascade='all, delete-orphan')
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -48,6 +49,7 @@ class Category(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     transactions = db.relationship('Transaction', backref='category', lazy=True)
+    budgets = db.relationship('Budget', backref='category', lazy=True)
 
     def to_dict(self):
         return {
@@ -88,4 +90,37 @@ class Transaction(db.Model):
                 'type': self.category.type if self.category else None
             },
             'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class Budget(db.Model):
+    __tablename__ = 'budgets'
+
+    id = db.Column(db.BigInteger, primary_key=True, autoincrement=True)
+    account_id = db.Column(db.BigInteger, db.ForeignKey('accounts.id', ondelete='CASCADE'), nullable=False)
+    category_id = db.Column(db.BigInteger, db.ForeignKey('categories.id'), nullable=False)
+    year_month = db.Column(db.String(7), nullable=False)
+    budget_amount = db.Column(db.Numeric(12, 2), nullable=False, default=0.00)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        db.UniqueConstraint('account_id', 'category_id', 'year_month', name='uk_account_category_month'),
+    )
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'account_id': self.account_id,
+            'category_id': self.category_id,
+            'year_month': self.year_month,
+            'budget_amount': float(self.budget_amount),
+            'category': {
+                'id': self.category_id,
+                'name': self.category.name if self.category else None,
+                'icon': self.category.icon if self.category else None,
+                'type': self.category.type if self.category else None
+            },
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
         }

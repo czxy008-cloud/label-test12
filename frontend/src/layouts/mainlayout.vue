@@ -18,6 +18,10 @@
           <span class="nav-icon">📋</span>
           <span>历史记录</span>
         </router-link>
+        <router-link to="/budgets" class="nav-item" active-class="active">
+          <span class="nav-icon">💰</span>
+          <span>预算管理</span>
+        </router-link>
       </nav>
     </aside>
     <main class="main-content">
@@ -50,7 +54,8 @@ const pageTitle = computed(() => {
   const titles = {
     Dashboard: '仪表盘',
     AddTransaction: '添加记录',
-    History: '历史记录'
+    History: '历史记录',
+    Budgets: '预算管理'
   }
   return titles[route.name] || '财务记账'
 })

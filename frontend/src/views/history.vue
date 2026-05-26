@@ -137,8 +137,11 @@
 </template>
 
 <script setup>
-import { reactive, ref, onMounted } from 'vue'
+import { reactive, ref, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { categoryApi, transactionApi } from '@/api'
+
+const route = useRoute()
 
 const transactions = ref([])
 const categories = ref([])
@@ -231,6 +234,10 @@ async function handleDelete(id) {
 
 onMounted(async () => {
   await loadCategories()
+  const queryCategoryId = route.query.category_id
+  if (queryCategoryId) {
+    filters.category_id = parseInt(queryCategoryId) || null
+  }
   loadTransactions()
 })
 </script>
